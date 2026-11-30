@@ -1,8 +1,20 @@
 {
-  "team": "NN",
+  "team": "G21",
   "members": [
-    {"name": "Full Name", "student_id": "000000000"},
-    {"name": "Full Name", "student_id": "000000000"},
-    {"name": "Full Name", "student_id": "000000000"}
+    {
+      "name": "Güleser Kaba",
+      "student_id": "110510234",
+      "module": "M1"
+    },
+    {
+      "name": "Zeynep Sude Oğan",
+      "student_id": "2111051048",
+      "module": "M2"
+    },
+    {
+      "name": "Sevim Akdemir",
+      "student_id": "2411011095",
+      "module": "M3"
+    }
   ]
 }
