@@ -50,16 +50,16 @@ class Protection:  # INTERFACE
             raise PermissionError("absolute path is not allowed")
 
         target = (self.root / path).resolve()
+        if not target.is_relative_to(self.root):
+            raise PermissionError("path escapes sandbox root")
+
         shared_dir = (self.root / "shared").resolve()
         home_dir = (self.root / "home" / pcb.name).resolve()
 
-        in_shared = target != shared_dir and shared_dir in target.parents
-        in_home = target != home_dir and home_dir in target.parents
+        if target.is_relative_to(shared_dir) or target.is_relative_to(home_dir):
+            return target
 
-        if not (in_shared or in_home):
-            raise PermissionError(f"path outside allowed directories: {path!r}")
-
-        return target
+        raise PermissionError(f"path outside allowed directories: {path!r}")
 
     def check(self, pcb, tool, args):  # INTERFACE
         """Return None if the (already validated) call is allowed, else a short
