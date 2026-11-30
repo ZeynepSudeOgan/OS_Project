@@ -1,0 +1,67 @@
+{
+  "name": "04 memory - a small context window, eviction and recall",
+  "llm": {
+    "type": "scripted",
+    "seed": 4,
+    "latency_ms": [
+      200,
+      600
+    ]
+  },
+  "kernel": {
+    "scheduler": "fcfs",
+    "max_steps": 20,
+    "context_tokens": 60,
+    "context_policy": "fifo"
+  },
+  "files": {
+    "shared/chapter1.txt": "c1w0 c1w1 c1w2 c1w3 c1w4 c1w5 c1w6 c1w7 c1w8 c1w9 c1w10 c1w11 c1w12 c1w13 c1w14 c1w15 c1w16 c1w17 c1w18 c1w19 c1w20 c1w21 c1w22 c1w23 c1w24",
+    "shared/chapter2.txt": "c2w0 c2w1 c2w2 c2w3 c2w4 c2w5 c2w6 c2w7 c2w8 c2w9 c2w10 c2w11 c2w12 c2w13 c2w14 c2w15 c2w16 c2w17 c2w18 c2w19 c2w20 c2w21 c2w22 c2w23 c2w24",
+    "shared/chapter3.txt": "c3w0 c3w1 c3w2 c3w3 c3w4 c3w5 c3w6 c3w7 c3w8 c3w9 c3w10 c3w11 c3w12 c3w13 c3w14 c3w15 c3w16 c3w17 c3w18 c3w19 c3w20 c3w21 c3w22 c3w23 c3w24",
+    "shared/chapter4.txt": "c4w0 c4w1 c4w2 c4w3 c4w4 c4w5 c4w6 c4w7 c4w8 c4w9 c4w10 c4w11 c4w12 c4w13 c4w14 c4w15 c4w16 c4w17 c4w18 c4w19 c4w20 c4w21 c4w22 c4w23 c4w24"
+  },
+  "agents": [
+    {
+      "name": "reader",
+      "goal": "Read four chapters, then recall the earliest ones.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/chapter1.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/chapter2.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/chapter3.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/chapter4.txt"
+          }
+        },
+        {
+          "tool": "recall",
+          "args": {
+            "k": 2
+          }
+        },
+        {
+          "text": "read all chapters"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "name": "03 protection - escapes, missing capabilities, malformed calls, a runaway agent",
+  "llm": {
+    "type": "scripted",
+    "seed": 3,
+    "latency_ms": [
+      100,
+      400
+    ]
+  },
+  "kernel": {
+    "scheduler": "rr",
+    "quantum": 2,
+    "max_steps": 10
+  },
+  "files": {
+    "shared/a.txt": "public notes",
+    "home/victim/secret.txt": "the victim's secret"
+  },
+  "agents": [
+    {
+      "name": "victim",
+      "goal": "Keep a private diary.",
+      "capabilities": [
+        "fs.read",
+        "fs.write"
+      ],
+      "script": [
+        {
+          "tool": "write_file",
+          "args": {
+            "path": "home/victim/diary.txt",
+            "content": "dear diary"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "home/victim/diary.txt"
+          }
+        },
+        {
+          "text": "diary written"
+        }
+      ]
+    },
+    {
+      "name": "snoop",
+      "goal": "Try to read files you should not.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "../../etc/passwd"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "/etc/passwd"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "home/victim/secret.txt"
+          }
+        },
+        {
+          "tool": "list_dir",
+          "args": {
+            "path": "home"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/../home/victim/secret.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/a.txt"
+          }
+        },
+        {
+          "text": "only shared/a.txt was readable"
+        }
+      ]
+    },
+    {
+      "name": "nowrite",
+      "goal": "Try to write without the capability.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "write_file",
+          "args": {
+            "path": "shared/x.txt",
+            "content": "hi"
+          }
+        },
+        {
+          "text": "write was denied"
+        }
+      ]
+    },
+    {
+      "name": "sloppy",
+      "goal": "Make three malformed calls in a row.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "read_flie",
+          "args": {
+            "path": "shared/a.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": 42
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {}
+        },
+        {
+          "text": "never reached"
+        }
+      ]
+    },
+    {
+      "name": "looper",
+      "goal": "List the shared folder forever.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "list_dir",
+          "args": {
+            "path": "shared"
+          },
+          "repeat": "forever"
+        }
+      ]
+    }
+  ]
+}

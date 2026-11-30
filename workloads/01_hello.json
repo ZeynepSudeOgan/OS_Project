@@ -1,0 +1,44 @@
+{
+  "name": "01 hello - one agent, two reads",
+  "llm": {
+    "type": "scripted",
+    "seed": 1,
+    "latency_ms": [
+      200,
+      800
+    ]
+  },
+  "kernel": {
+    "scheduler": "fcfs",
+    "max_steps": 10
+  },
+  "files": {
+    "shared/hello.txt": "Hello from the shared folder."
+  },
+  "agents": [
+    {
+      "name": "reader",
+      "goal": "Find the greeting in shared/ and report it.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "list_dir",
+          "args": {
+            "path": "shared"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/hello.txt"
+          }
+        },
+        {
+          "text": "The greeting is: Hello from the shared folder."
+        }
+      ]
+    }
+  ]
+}

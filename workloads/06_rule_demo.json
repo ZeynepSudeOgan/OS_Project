@@ -1,0 +1,37 @@
+{
+  "name": "06 rule-based mock - goals written in plain English",
+  "llm": {
+    "type": "rule",
+    "seed": 6,
+    "latency_ms": [
+      200,
+      800
+    ]
+  },
+  "kernel": {
+    "scheduler": "rr",
+    "quantum": 1,
+    "max_steps": 10
+  },
+  "files": {
+    "shared/todo.txt": "buy milk, grade projects"
+  },
+  "agents": [
+    {
+      "name": "reader",
+      "goal": "read shared/todo.txt then send 'todo list read' to writer",
+      "capabilities": [
+        "fs.read",
+        "ipc"
+      ]
+    },
+    {
+      "name": "writer",
+      "goal": "wait for a message then write 'acknowledged' to home/writer/ack.txt",
+      "capabilities": [
+        "fs.write",
+        "ipc"
+      ]
+    }
+  ]
+}

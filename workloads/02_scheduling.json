@@ -1,0 +1,167 @@
+{
+  "name": "02 scheduling - four agents, different lengths, arrivals and priorities",
+  "llm": {
+    "type": "scripted",
+    "seed": 2,
+    "latency_ms": [
+      200,
+      800
+    ]
+  },
+  "kernel": {
+    "scheduler": "fcfs",
+    "quantum": 2,
+    "max_steps": 20
+  },
+  "files": {
+    "shared/data.txt": "rec0 rec1 rec2 rec3 rec4 rec5 rec6 rec7 rec8 rec9 rec10 rec11 rec12 rec13 rec14 rec15 rec16 rec17 rec18 rec19"
+  },
+  "agents": [
+    {
+      "name": "long",
+      "goal": "Process the data 8 times.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "priority": 1,
+      "arrival_ms": 0,
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "text": "long done"
+        }
+      ]
+    },
+    {
+      "name": "medium",
+      "goal": "Process the data 4 times.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "priority": 0,
+      "arrival_ms": 200,
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "text": "medium done"
+        }
+      ]
+    },
+    {
+      "name": "short",
+      "goal": "Process the data once.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "priority": 3,
+      "arrival_ms": 500,
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "text": "short done"
+        }
+      ]
+    },
+    {
+      "name": "urgent",
+      "goal": "Process the data twice.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "priority": 2,
+      "arrival_ms": 900,
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/data.txt"
+          }
+        },
+        {
+          "text": "urgent done"
+        }
+      ]
+    }
+  ]
+}

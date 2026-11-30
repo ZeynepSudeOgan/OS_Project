@@ -1,0 +1,147 @@
+{
+  "name": "05 ipc and deadlock - a producer/consumer pair and two agents that deadlock",
+  "llm": {
+    "type": "scripted",
+    "seed": 5,
+    "latency_ms": [
+      200,
+      500
+    ]
+  },
+  "kernel": {
+    "scheduler": "rr",
+    "quantum": 1,
+    "max_steps": 20
+  },
+  "agents": [
+    {
+      "name": "producer",
+      "goal": "Send three items to the consumer.",
+      "capabilities": [
+        "ipc"
+      ],
+      "script": [
+        {
+          "tool": "send",
+          "args": {
+            "to": "consumer",
+            "text": "item-1"
+          }
+        },
+        {
+          "tool": "send",
+          "args": {
+            "to": "consumer",
+            "text": "item-2"
+          }
+        },
+        {
+          "tool": "send",
+          "args": {
+            "to": "consumer",
+            "text": "item-3"
+          }
+        },
+        {
+          "text": "sent 3"
+        }
+      ]
+    },
+    {
+      "name": "consumer",
+      "goal": "Receive three items.",
+      "capabilities": [
+        "ipc"
+      ],
+      "script": [
+        {
+          "tool": "recv",
+          "args": {}
+        },
+        {
+          "tool": "recv",
+          "args": {}
+        },
+        {
+          "tool": "recv",
+          "args": {}
+        },
+        {
+          "text": "got 3"
+        }
+      ]
+    },
+    {
+      "name": "alpha",
+      "goal": "Use lock A, then lock B.",
+      "capabilities": [
+        "lock"
+      ],
+      "script": [
+        {
+          "tool": "acquire",
+          "args": {
+            "name": "A"
+          }
+        },
+        {
+          "tool": "acquire",
+          "args": {
+            "name": "B"
+          }
+        },
+        {
+          "tool": "release",
+          "args": {
+            "name": "B"
+          }
+        },
+        {
+          "tool": "release",
+          "args": {
+            "name": "A"
+          }
+        },
+        {
+          "text": "alpha finished"
+        }
+      ]
+    },
+    {
+      "name": "beta",
+      "goal": "Use lock B, then lock A.",
+      "capabilities": [
+        "lock"
+      ],
+      "script": [
+        {
+          "tool": "acquire",
+          "args": {
+            "name": "B"
+          }
+        },
+        {
+          "tool": "acquire",
+          "args": {
+            "name": "A"
+          }
+        },
+        {
+          "tool": "release",
+          "args": {
+            "name": "A"
+          }
+        },
+        {
+          "tool": "release",
+          "args": {
+            "name": "B"
+          }
+        },
+        {
+          "text": "beta finished"
+        }
+      ]
+    }
+  ]
+}

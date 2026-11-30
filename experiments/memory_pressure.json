@@ -1,0 +1,136 @@
+{
+  "name": "experiment - memory pressure (run with --context-tokens 40/80/160 and both policies)",
+  "llm": {
+    "type": "scripted",
+    "seed": 12,
+    "latency_ms": [
+      200,
+      600
+    ]
+  },
+  "kernel": {
+    "scheduler": "rr",
+    "quantum": 2,
+    "max_steps": 30,
+    "context_tokens": 80,
+    "context_policy": "fifo"
+  },
+  "files": {
+    "shared/doc1.txt": "d1w0 d1w1 d1w2 d1w3 d1w4 d1w5 d1w6 d1w7 d1w8 d1w9 d1w10 d1w11 d1w12 d1w13 d1w14 d1w15 d1w16 d1w17",
+    "shared/doc2.txt": "d2w0 d2w1 d2w2 d2w3 d2w4 d2w5 d2w6 d2w7 d2w8 d2w9 d2w10 d2w11 d2w12 d2w13 d2w14 d2w15 d2w16 d2w17",
+    "shared/doc3.txt": "d3w0 d3w1 d3w2 d3w3 d3w4 d3w5 d3w6 d3w7 d3w8 d3w9 d3w10 d3w11 d3w12 d3w13 d3w14 d3w15 d3w16 d3w17",
+    "shared/doc4.txt": "d4w0 d4w1 d4w2 d4w3 d4w4 d4w5 d4w6 d4w7 d4w8 d4w9 d4w10 d4w11 d4w12 d4w13 d4w14 d4w15 d4w16 d4w17",
+    "shared/doc5.txt": "d5w0 d5w1 d5w2 d5w3 d5w4 d5w5 d5w6 d5w7 d5w8 d5w9 d5w10 d5w11 d5w12 d5w13 d5w14 d5w15 d5w16 d5w17",
+    "shared/doc6.txt": "d6w0 d6w1 d6w2 d6w3 d6w4 d6w5 d6w6 d6w7 d6w8 d6w9 d6w10 d6w11 d6w12 d6w13 d6w14 d6w15 d6w16 d6w17"
+  },
+  "agents": [
+    {
+      "name": "scanner",
+      "goal": "Read six documents, recalling earlier ones twice.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc1.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc2.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc3.txt"
+          }
+        },
+        {
+          "tool": "recall",
+          "args": {
+            "k": 2
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc4.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc5.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc6.txt"
+          }
+        },
+        {
+          "tool": "recall",
+          "args": {
+            "k": 3
+          }
+        },
+        {
+          "text": "scanned"
+        }
+      ]
+    },
+    {
+      "name": "skimmer",
+      "goal": "Read every document once.",
+      "capabilities": [
+        "fs.read"
+      ],
+      "script": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc1.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc2.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc3.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc4.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc5.txt"
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "shared/doc6.txt"
+          }
+        },
+        {
+          "text": "skimmed"
+        }
+      ]
+    }
+  ]
+}
