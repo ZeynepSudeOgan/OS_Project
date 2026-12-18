@@ -45,6 +45,7 @@ def test_resolve_allows_shared_and_own_home_including_dirs(tmp_path):
         "home",
         "/etc/passwd",
         "/shared/readme.txt",
+        "C:foo.txt",
         "../outside.txt",
         "shared/../../outside.txt",
         "home/bob/secret.txt",
@@ -60,14 +61,26 @@ def test_resolve_denies_invalid_or_escaping_paths(tmp_path, bad_path):
         prot.resolve(pcb, bad_path)
 
 
-def test_resolve_denies_symlink_escaping_sandbox(tmp_path):
+@pytest.mark.parametrize("bad_name", ["", "../bob", "alice/..", "a/b"])
+def test_resolve_denies_invalid_agent_name(tmp_path, bad_name):
+    root = make_sandbox(tmp_path, agent_name="alice")
+    prot = Protection(root)
+    pcb = make_pcb(name=bad_name)
+
+    with pytest.raises(PermissionError):
+        prot.resolve(pcb, "shared/readme.txt")
+
+
+def test_resolve_denies_symlink_escaping_sandbox_and_cross_agent(tmp_path):
     root = make_sandbox(tmp_path, agent_name="alice")
     outside = tmp_path / "outside.txt"
     outside.write_text("secret", encoding="utf-8")
 
-    link_path = root / "home" / "alice" / "leak.txt"
+    outside_link = root / "home" / "alice" / "leak.txt"
+    bob_link = root / "home" / "alice" / "bob_leak.txt"
     try:
-        link_path.symlink_to(outside)
+        outside_link.symlink_to(outside)
+        bob_link.symlink_to(root / "home" / "bob" / "secret.txt")
     except OSError:
         pytest.skip("Symlink creation requires elevated privileges on this OS")
 
@@ -76,11 +89,13 @@ def test_resolve_denies_symlink_escaping_sandbox(tmp_path):
 
     with pytest.raises(PermissionError):
         prot.resolve(pcb, "home/alice/leak.txt")
+    with pytest.raises(PermissionError):
+        prot.resolve(pcb, "home/alice/bob_leak.txt")
 
 
-def test_protection_capability_and_check():
-    root_dummy = Path(".")
-    prot = Protection(root_dummy)
+def test_protection_capability_and_check(tmp_path):
+    root = make_sandbox(tmp_path, agent_name="alice")
+    prot = Protection(root)
 
     fs_cap = syscalls.TOOL_SPECS["read_file"]["capability"]
     no_cap_pcb = make_pcb(name="alice", capabilities=set())
@@ -94,20 +109,8 @@ def test_protection_capability_and_check():
 
 
 def test_validate_call_rejects_bool_as_int_and_missing_args():
-    int_tool = None
-    int_param = None
-    for tool_name, spec in syscalls.TOOL_SPECS.items():
-        for param_name, expected_type in spec.get("params", {}).items():
-            if expected_type is int:
-                int_tool = tool_name
-                int_param = param_name
-                break
-        if int_tool:
-            break
-
-    if int_tool and int_param:
-        err = syscalls.validate_call(int_tool, {int_param: True})
-        assert isinstance(err, str) and err.startswith("malformed:")
+    err = syscalls.validate_call("recall", {"k": True})
+    assert isinstance(err, str) and err.startswith("malformed:")
 
     first_tool = next(iter(syscalls.TOOL_SPECS))
     err_missing = syscalls.validate_call(first_tool, {})
@@ -117,10 +120,30 @@ def test_validate_call_rejects_bool_as_int_and_missing_args():
     assert isinstance(err_tool, str) and err_tool.startswith("malformed:")
 
 
-def test_dispatch_unknown_tool_raises_or_denies(tmp_path):
-    root = make_sandbox(tmp_path, agent_name="alice")
-    prot = Protection(root)
+def test_syscall_table_dispatch_unknown_and_denied(tmp_path):
+    logged = []
+
+    class DummyKernel:
+        def __init__(self, root):
+            self.protection = Protection(root)
+            self.fs = syscalls.FileService(self.protection)
+            self.ipc = None
+            self.memory = None
+
+        def log(self, event, pcb=None, **data):
+            logged.append((event, getattr(pcb, "name", None), data))
+
+    kernel = DummyKernel(make_sandbox(tmp_path, agent_name="alice"))
+    table = syscalls.SyscallTable(kernel)
     pcb = make_pcb(name="alice", capabilities=set())
 
-    with pytest.raises(Exception):
-        syscalls.dispatch(pcb, "nonexistent_tool_xyz", {}, prot)
+    res_unknown = table.dispatch(pcb, "nonexistent_tool_xyz", {})
+    assert isinstance(res_unknown, syscalls.Err)
+    assert res_unknown.error.startswith("malformed:")
+    assert pcb.denied == 0
+
+    res_denied = table.dispatch(pcb, "read_file", {"path": "shared/readme.txt"})
+    assert isinstance(res_denied, syscalls.Err)
+    assert res_denied.error.startswith("denied:")
+    assert pcb.denied == 1
+    assert any(ev == "DENIED" and agent == "alice" for ev, agent, _ in logged)
